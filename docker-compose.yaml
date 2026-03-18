@@ -1,0 +1,25 @@
+# traefik-docker/docker-compose.yaml
+version: "3.9"
+
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    command:
+      - "--configFile=/traefik/traefik.yaml"
+    ports:
+      - "80:80"       # HTTP
+      - "443:443"     # HTTPS
+      - "8080:8080"   # Dashboard
+    volumes:
+      - ./traefik.yaml:/traefik/traefik.yaml
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+  whoami:
+    image: traefik/whoami
+    container_name: whoami
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.whoami.rule=Host(`whoami.localhost`)"
+      - "traefik.http.routers.whoami.entrypoints=web"
